@@ -224,29 +224,39 @@ select {
 /* Results bar */
 #count { color: var(--ink-soft); font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
 @media (max-width: 699px) { #count { font-size: 0.875rem; } }
-/* Sort control. What you see is the "face": plain text that reads "Sort by Deadline, soonest first" with a down arrow.
-   "Sort by" is soft gray; the option name and the arrow are in the brand color. The real menu sits on top of it
+/* Sort control. What you see is the "face": plain text that reads "Sorted by deadline, soonest first" with a down arrow.
+   "Sorted by" is in the text color; the option name (always underlined) and the arrow are in the brand color. The real menu sits on top of it
    and is see-through, so the control looks the same in every browser and still opens the phone's or computer's
    own menu. The face is 36px tall, like the Filters button beside it on phones; the menu reaches
    4px above and below it, so the tap area is 44px tall. */
 .sort { grid-area: sort; align-self: baseline; position: relative; display: inline-flex; min-width: 0; }
 .sort-face {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box;
-  width: 100%; min-width: 0; min-height: 36px; white-space: nowrap; font-size: 0.875rem; font-weight: 600; color: var(--brand);
+  width: 100%; min-width: 0; min-height: 36px; white-space: nowrap; font-size: 0.9375rem; font-weight: 600; color: var(--brand);
 }
 .sort-face svg { flex: none; }
-.sort-by { color: var(--ink-soft); font-weight: 400; }
+.sort-by { color: var(--ink); font-weight: 400; }
+.sort-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 /* With large text or wide letter spacing the label wraps onto a second line. It is never cut off. */
 #sortText { min-width: 0; white-space: normal; line-height: 1.25; padding: 4px 0; }
 .sort select {
   position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); min-height: 0; padding: 0; border: 0; opacity: 0;
   -webkit-appearance: none; appearance: none; font-size: 1rem; cursor: pointer;
 }
-.sort:hover .sort-name { text-decoration: underline; }
 .sort:focus-within .sort-face { outline: 3px solid var(--brand); outline-offset: 3px; }
 
 /* Cards */
 #list { display: grid; gap: 18px; }
+/* Below the list: "Showing 10 of 46 programs." and the "Show 10 more" button, centered */
+.list-more { display: grid; justify-items: center; gap: 12px; margin-top: 28px; text-align: center; color: var(--ink-soft); }
+.list-more .btn { min-width: 220px; min-height: 44px; border-width: 2px; }
+/* At the end of the list: a small note about full or closed programs that are hidden, with a button that looks like a link */
+.list-note { margin-top: 28px; text-align: center; font-size: 0.875rem; color: var(--ink-soft); }
+.link-btn {
+  font: inherit; color: var(--brand); background: none; border: 0; padding: 4px 0; margin: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 0.15em;
+}
+.link-btn:hover { text-decoration-thickness: 2px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .card article {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 22px 22px;
@@ -402,7 +412,7 @@ details.feedback > summary { cursor: pointer; font-weight: 600; color: var(--bra
 }
 
 /* Small and medium screens (under 700px): the filters fold away behind a "Filters" button that sits
-   beside "Sort by". The panel opens below both and is styled like a phone filter sheet:
+   beside "Sorted by". The panel opens below both and is styled like a phone filter sheet:
    a title with Close, large rows, and a bar at the bottom that stays in view. */
 @media (max-width: 699px) {
   html { scroll-padding-bottom: 96px; }
@@ -464,7 +474,7 @@ details.feedback > summary { cursor: pointer; font-weight: 600; color: var(--bra
   .glance { grid-template-columns: minmax(0, 1fr); }
   .action-row .btn { width: 100%; }
 }
-/* Very narrow phones: no room for two controls in a row, so "Sort by" drops below "Filters", on the left */
+/* Very narrow phones: no room for two controls in a row, so "Sorted by" drops below "Filters", on the left */
 @media (max-width: 359px), (max-width: 22.4em) {
   .page, .page:has(.fs-count) { grid-template-columns: minmax(0, 1fr); }
   .sort { grid-column: 1; grid-row: 2; justify-self: start; }
