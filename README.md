@@ -24,7 +24,9 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - `styles.css` is shared by both pages.
 - `fonts/` holds the self-hosted fonts.
 - `robots.txt` and `sitemap.xml` tell search engines they may read the site and which pages it has.
-- There are still no libraries and no build step.
+- `index.html` also holds a plain copy of the list, between the LIST COPY START and LIST COPY END lines, for search engines and browsers that don't run scripts. `_tools/list-copy.js` makes it from PROGRAMS. GitHub Pages doesn't publish `_tools/`.
+- There are still no libraries and no build step: the published files are the files in this repository.
+- A GitHub check (`.github/workflows/list-copy.yml`) runs on every pull request and every change to `main`. It only checks that the list copy matches PROGRAMS; it never changes anything. If it fails, GitHub shows a red ✗ and emails whoever made the change.
 - GitHub Pages publishes the site from the `main` branch.
 
 ## How to edit
@@ -33,6 +35,7 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - The 'Updated' date in the footer of index.html shows when the list's information last changed. When a change adds or removes a program, or changes a program's details (deadline, cost, steps, about text, status or links), set that date to the day of the change in New York time. Change both the datetime value and the text. Don't change it for changes that only affect the look or the code.
 - Change a program's 'checked' date only when its details have been confirmed against the organization's own page.
 - Whenever og-image.png changes, change the v= value on og:image and twitter:image in both pages, so link previews use the new picture.
+- After any change to PROGRAMS, run `node _tools/list-copy.js` and commit the changed index.html along with your edit. Don't edit the list copy by hand. `node _tools/list-copy.js --check` tells you whether it's up to date.
 - The page title in index.html names the season's year (for example, "2026"). Change it when `SITE.season` changes.
 - When a page is added or removed, add or remove its line in `sitemap.xml`.
 - Records taken off the list go in `_archive/programs-2026.json`, which isn't published: GitHub Pages skips folders whose names start with "_". Each entry keeps the date it was archived, the reason, and the record as it was.
