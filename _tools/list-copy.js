@@ -104,6 +104,30 @@ function item(p) {
   return '  <li id="copy-' + esc(p.id) + '">\n' + lines.filter(Boolean).map((l) => "    " + l).join("\n") + "\n  </li>";
 }
 
+// The day a program fully ends: its set closing time, or the last day of its last way to give.
+// Left out when any way to give has no end date, so the labels never claim a date the data doesn't have.
+function endOf(p) {
+  if (p.closesAt) return p.closesAt;
+  const ends = rowsOf(p).map((r) => r.end);
+  return ends.length && ends.every(Boolean) ? ends.sort().pop() : null;
+}
+
+// Each program as a way to donate (schema.org DonateAction), made only from the program's own fields
+function donateAction(p) {
+  const action = {
+    "@type": "DonateAction",
+    "name": p.name,
+    "description": p.summary,
+    "url": SITE_URL + "#t-" + p.id,
+    "actionStatus": "https://schema.org/PotentialActionStatus",
+    "recipient": { "@type": "Organization", "name": p.org, "description": p.about },
+    "target": p.action.type === "link" && p.action.url ? p.action.url : p.source
+  };
+  const end = endOf(p);
+  if (end) action.endTime = end;
+  return action;
+}
+
 // The same list as labels for search engines. "<" is written as < so the text can't end the script early.
 const itemList = {
   "@context": "https://schema.org",
@@ -111,13 +135,7 @@ const itemList = {
   "name": "Holiday gift programs in New York City",
   "url": SITE_URL,
   "numberOfItems": sorted.length,
-  "itemListElement": sorted.map((p, i) => ({
-    "@type": "ListItem",
-    "position": i + 1,
-    "name": p.name + " (" + p.org + ")",
-    "description": p.summary,
-    "url": mainLink(p).url.startsWith("mailto:") ? p.source : mainLink(p).url
-  }))
+  "itemListElement": sorted.map((p, i) => ({ "@type": "ListItem", "position": i + 1, "item": donateAction(p) }))
 };
 
 const block = [

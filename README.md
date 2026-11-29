@@ -36,7 +36,6 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - Change a program's 'checked' date only when its details have been confirmed against the organization's own page.
 - Whenever og-image.png changes, change the v= value on og:image and twitter:image in both pages, so link previews use the new picture.
 - After any change to PROGRAMS, run `node _tools/list-copy.js` and commit the changed index.html along with your edit. Don't edit the list copy by hand. `node _tools/list-copy.js --check` tells you whether it's up to date.
-- The page title in index.html names the season's year (for example, "2026"). Change it when `SITE.season` changes.
 - When a page is added or removed, add or remove its line in `sitemap.xml`.
 - Records taken off the list go in `_archive/programs-2026.json`, which isn't published: GitHub Pages skips folders whose names start with "_". Each entry keeps the date it was archived, the reason, and the record as it was.
 
