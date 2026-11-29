@@ -4764,6 +4764,29 @@ if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(showSo
 const PAGE_SIZE = 10;
 // How many of the matching programs the list may show now. It goes back to PAGE_SIZE when the filters or the sort change.
 let listLimit = PAGE_SIZE;
+// The program a link points to (for example #t-coalition). Its card shows even when the filters would hide it,
+// for example because the program is full or past its deadline, until the filters or the sort change.
+let linkedId = null;
+
+// The program whose card holds the element the link points to, or null when the link isn't to a program
+function linkedProgram() {
+  try {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return null;
+    return PROGRAMS.find((p) => cards.get(p.id).querySelector("#" + CSS.escape(id))) || null;
+  } catch (e) { return null; }   // a hash that isn't a program
+}
+// Show the linked program's card: enough of the list to reach it when it matches the filters, or the card on its own
+// when it doesn't. Returns the program, or null when the link isn't to a program.
+function followLink() {
+  const p = linkedProgram();
+  if (!p) return null;
+  linkedId = p.id;
+  const f = currentFilters();
+  const i = PROGRAMS.slice().sort(sorter($("sort").value)).filter((q) => matches(q, f)).indexOf(p);
+  if (i >= listLimit) listLimit = Math.ceil((i + 1) / PAGE_SIZE) * PAGE_SIZE;
+  return p;
+}
 
 function update() {
   refreshDates();
@@ -4777,6 +4800,10 @@ function update() {
   const shown = matching.length;
   const visible = Math.min(shown, listLimit);
   const showing = new Set(matching.slice(0, visible));
+  // A linked program's card shows even if the filters leave it out. It keeps its place in the sort, so a full or
+  // closed program appears after the others, with its "Full for this year" or "Deadline passed" label.
+  const linked = linkedId && PROGRAMS.find((p) => p.id === linkedId);
+  if (linked) showing.add(linked);
   sorted.forEach((p) => { cards.get(p.id).hidden = !showing.has(p); });
   try {
     sessionStorage.setItem("wishFinderFilters", JSON.stringify({
@@ -4809,7 +4836,7 @@ function update() {
   // At the real end of the list (once every match is showing): programs that match the filters but are left out
   // because they are full or past their deadline
   const closedHidden = f.hideClosed
-    ? PROGRAMS.filter((p) => !isActionable(p) && matches(p, Object.assign({}, f, { hideClosed: false }))).length : 0;
+    ? PROGRAMS.filter((p) => p !== linked && !isActionable(p) && matches(p, Object.assign({}, f, { hideClosed: false }))).length : 0;
   $("closedNote").hidden = closedHidden === 0 || left > 0;
   $("closedText").textContent = closedHidden === 1
     ? "Not shown: 1 program that's full or past its deadline."
@@ -4854,6 +4881,7 @@ function update() {
 function clearAll(e) {
   document.querySelectorAll('#filters input[type="checkbox"]').forEach((i) => { i.checked = i.id === "hideClosed"; });
   listLimit = PAGE_SIZE;
+  linkedId = null;
   update();
   // The button in the filter panel stays where it is, so focus stays on it.
   // The other two buttons disappear once the filters are reset, so focus moves to the count line above the list.
@@ -4861,8 +4889,9 @@ function clearAll(e) {
 }
 
 $("filters").addEventListener("submit", (e) => e.preventDefault());
-// When the filters or the sort change, the list starts again from the first programs
-function restart() { listLimit = PAGE_SIZE; update(); }
+// When the filters or the sort change, the list starts again from the first programs, and a linked card
+// that the filters leave out goes away
+function restart() { listLimit = PAGE_SIZE; linkedId = null; update(); }
 $("filters").addEventListener("change", restart);
 $("sort").addEventListener("change", restart);
 
@@ -4983,17 +5012,18 @@ try {
   }
 } catch (e) { /* nothing saved, or storage is off */ }
 
-// A link to one program (for example #t-coalition) shows enough of the list to include that program,
-// before the browser scrolls to it
-try {
-  const id = decodeURIComponent(location.hash.slice(1));
-  const li = id && Array.from(cards.values()).find((c) => c.querySelector("#" + CSS.escape(id)));
-  if (li) {
-    const f = currentFilters();
-    const i = PROGRAMS.slice().sort(sorter($("sort").value)).filter((p) => matches(p, f)).findIndex((p) => cards.get(p.id) === li);
-    if (i >= listLimit) listLimit = Math.ceil((i + 1) / PAGE_SIZE) * PAGE_SIZE;
-  }
-} catch (e) { /* a hash that isn't a program */ }
+// A link to one program (for example #t-coalition) shows that program's card before the browser scrolls to it
+followLink();
+// A link followed while the page is already open (the browser doesn't reload the page for those): show the card,
+// scroll to it, and move the keyboard focus to its name, as if the page had opened there
+window.addEventListener("hashchange", () => {
+  const p = followLink();
+  if (!p) return;
+  update();
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target) target.scrollIntoView();
+  cards.get(p.id).querySelector("h3").focus({ preventScroll: true });
+});
 
 // The list and its controls stay hidden until this script has run
 $("app").hidden = false;
