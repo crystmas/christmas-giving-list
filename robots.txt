@@ -1,0 +1,5 @@
+# Every page on this site may be read by search engines and other tools.
+User-agent: *
+Allow: /
+
+Sitemap: https://thechristmasgivinglist.org/sitemap.xml

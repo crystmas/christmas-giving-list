@@ -1,0 +1,22 @@
+# Checks that the plain copy of the list in index.html matches PROGRAMS.
+# It only checks: it never changes or commits anything.
+# If it fails, run  node _tools/list-copy.js  and commit the result.
+name: Check list copy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node _tools/list-copy.js --check
