@@ -306,6 +306,13 @@ select {
 /* Choices inside a step: the giver picks one, so they are bullets, not numbers */
 .steps .choices { list-style: disc; padding-left: 1.2em; display: grid; gap: 4px; margin-top: 4px; font-size: inherit; }
 .goodtoknow { color: var(--ink-soft); max-width: 35.57em; }
+/* On a full or closed card: "This one's full. See programs still open" */
+.see-open { max-width: 35.57em; }
+.see-open-link {
+  display: inline-block; padding: 4px 0; color: var(--brand); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 0.15em;
+}
+.see-open-link:hover { text-decoration-thickness: 2px; }
 
 details.more { border-top: 1px solid var(--line-soft); margin-top: -2px; }
 details.more > summary { cursor: pointer; font-weight: 600; color: var(--brand); padding: 11px 0; margin-bottom: -11px; min-height: 44px; font-size: 0.9375rem; }
