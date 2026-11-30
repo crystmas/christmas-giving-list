@@ -83,7 +83,8 @@ const sorted = PROGRAMS.slice().sort((a, b) =>
   (firstEnd(a) || "9999").localeCompare(firstEnd(b) || "9999") || a.name.localeCompare(b.name));
 
 function item(p) {
-  const where = (p.areas || []).map((a) => LABELS.areas[a]).filter(Boolean);
+  // Inside the sentence a borough's "The" is lowercase, as on the cards: "Gift goes to: the Bronx"
+  const where = (p.areas || []).map((a) => LABELS.areas[a]).filter(Boolean).map((l) => l.replace(/^The /, "the "));
   const ways = waysText(p);
   const link = mainLink(p);
   const lines = [
