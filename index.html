@@ -170,7 +170,7 @@
     <p>Give a new toy to a South Bronx child through Community School District 9.</p>
     <ul>
       <li>Deadline: depends on how you give (see below)</li>
-      <li>Gift goes to: Bronx</li>
+      <li>Gift goes to: the Bronx</li>
       <li>How to give: Buy from their wish list (by December 18, 2026); Drop off a gift (by December 5, 2026); Give money (by December 18, 2026)</li>
       <li>Cost: No minimum. Any new toy, or give money.</li>
     </ul>
@@ -361,7 +361,7 @@
     <p>Bring a new toy or learning gift for a Bronx child to a one-evening toy drive.</p>
     <ul>
       <li>Must arrive by December 15, 2026</li>
-      <li>Gift goes to: Bronx</li>
+      <li>Gift goes to: the Bronx</li>
       <li>How to give: Drop off a gift</li>
       <li>Cost: No minimum. Any new toy, book, game, or art supplies.</li>
     </ul>
@@ -397,7 +397,7 @@
     <p>Bring a toy to SALON in Brooklyn for children at Comunidad Primero&#39;s holiday party for families living in shelters.</p>
     <ul>
       <li>Must arrive by December 15, 2026</li>
-      <li>Gift goes to: Bronx, Brooklyn, Manhattan, Queens</li>
+      <li>Gift goes to: the Bronx, Brooklyn, Manhattan, Queens</li>
       <li>How to give: Drop off a gift; Give money</li>
       <li>Cost: No minimum. Any toy, or give money.</li>
     </ul>
@@ -492,7 +492,7 @@
     <p>Send a holiday gift to a child staying in a CAMBA shelter in Queens, Brooklyn, or the Bronx.</p>
     <ul>
       <li>Deadline: December 18, 2026</li>
-      <li>Gift goes to: Bronx, Brooklyn, Queens</li>
+      <li>Gift goes to: the Bronx, Brooklyn, Queens</li>
       <li>How to give: Buy from their wish list; Give money</li>
       <li>Cost: No minimum. Pick any gift on a shelter&#39;s wish list, or give money.</li>
     </ul>
@@ -504,7 +504,7 @@
     <p>Send a holiday gift to a child living in CAMBA supportive housing in Brooklyn, the Bronx, Queens, or Staten Island.</p>
     <ul>
       <li>Deadline: December 18, 2026</li>
-      <li>Gift goes to: Bronx, Brooklyn, Queens, Staten Island</li>
+      <li>Gift goes to: the Bronx, Brooklyn, Queens, Staten Island</li>
       <li>How to give: Buy from their wish list; Give money</li>
       <li>Cost: No minimum. Pick any gift on a site&#39;s wish list, or give money.</li>
     </ul>
@@ -516,7 +516,7 @@
     <p>Give a new toy to a Bronx child, ages 2 to 12, for a community Christmas celebration on December 19.</p>
     <ul>
       <li>Must arrive by December 18, 2026</li>
-      <li>Gift goes to: Bronx</li>
+      <li>Gift goes to: the Bronx</li>
       <li>How to give: Drop off a gift</li>
       <li>Cost: No minimum. Any new toy, but no toy weapons or violent toys.</li>
     </ul>
@@ -528,7 +528,7 @@
     <p>Buy a toy for a child in the Bronx neighborhoods near Fordham&#39;s Rose Hill campus.</p>
     <ul>
       <li>Must arrive by December 18, 2026</li>
-      <li>Gift goes to: Bronx</li>
+      <li>Gift goes to: the Bronx</li>
       <li>How to give: Buy from their wish list; Drop off a gift</li>
       <li>Cost: No minimum. Pick any toy on the wish list, or bring a new toy.</li>
     </ul>
@@ -648,7 +648,7 @@
     <p>Pick a holiday gift from the BronxWorks wish list for a child in one of its Bronx programs.</p>
     <ul>
       <li>Open now</li>
-      <li>Gift goes to: Bronx</li>
+      <li>Gift goes to: the Bronx</li>
       <li>How to give: Buy from their wish list</li>
       <li>Cost: No minimum. Pick any gift on the wish list.</li>
     </ul>
@@ -671,7 +671,7 @@
     <p>Send a holiday gift to a family staying at one of the six NYC shelters run by Homes for the Homeless.</p>
     <ul>
       <li>Open now</li>
-      <li>Gift goes to: Bronx, Manhattan, Queens, Staten Island</li>
+      <li>Gift goes to: the Bronx, Manhattan, Queens, Staten Island</li>
       <li>How to give: Buy from their wish list; Mail a gift yourself</li>
       <li>Cost: No minimum. Pick any gift on the wish list.</li>
     </ul>
@@ -1770,8 +1770,10 @@ const SITE = {
   seasonEnds: "2026-12-25"   // after this day, every program that is not open all year shows as ended
 };
 
+// "The Bronx" is written with a capital T where it stands alone, as in the filters. Inside a sentence it becomes
+// "the Bronx" (see inSentence). The value stays "bronx": filters, saved filters and visit counts use it.
 const LABELS = {
-  areas:  { bronx: "Bronx", brooklyn: "Brooklyn", manhattan: "Manhattan", queens: "Queens", "staten-island": "Staten Island", nyc: "Anywhere in NYC" },
+  areas:  { bronx: "The Bronx", brooklyn: "Brooklyn", manhattan: "Manhattan", queens: "Queens", "staten-island": "Staten Island", nyc: "Anywhere in NYC" },
   ways:   { ship: "Buy from their wish list", drop: "Drop off a gift", mail: "Mail a gift yourself", money: "Give money" }
 };
 
@@ -4632,11 +4634,13 @@ function badgeHTML(b, p) {
     (b.next ? '<span class="sr-only">. </span>' + one(b.next) : "") +
     (p.areas.length ? '<span class="sr-only">. </span><span class="badge place">' + HEART + placeHTML(p) + "</span>" : "");
 }
+// A borough's label inside a sentence: "the Bronx", not "The Bronx"
+function inSentence(label) { return label.replace(/^The /, "the "); }
 // The words in the "where your gift goes" chip. On screen they start with "Gift goes to", so no one reads the borough
-// as where they need to be: "Gift goes to Bronx", or "Gift goes anywhere in NYC". Screen readers still hear
-// "Where your gift goes: Bronx". The words on screen are hidden from them, so nothing is read twice.
+// as where they need to be: "Gift goes to the Bronx", or "Gift goes anywhere in NYC". Screen readers still hear
+// "Where your gift goes: the Bronx". The words on screen are hidden from them, so nothing is read twice.
 function placeHTML(p) {
-  const names = p.areas.map((a) => LABELS.areas[a]).join(", ");
+  const names = p.areas.map((a) => inSentence(LABELS.areas[a])).join(", ");
   const shown = p.areas.length === 1 && p.areas[0] === "nyc" ? "Gift goes anywhere in NYC" : "Gift goes to " + names;
   return '<span aria-hidden="true">' + esc(shown) + '</span><span class="sr-only">Where your gift goes: ' + esc(names) + "</span>";
 }
