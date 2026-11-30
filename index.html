@@ -5241,6 +5241,32 @@ $("list").addEventListener("click", (e) => {
   } catch (err) { /* counting must never get in the way of giving */ }
 });
 
+// Filter and sort use (GoatCounter, no cookies or personal data), counted as events the same way as the card buttons:
+// a filter turned on ("filter/areas/queens"), full and closed programs shown ("filter/show-full-and-closed"), a new
+// sort order ("sort/name"), and any "Reset filters" button ("filter/reset"). Turning a filter off isn't counted.
+// Only what a visitor does is counted: the filters the page brings back after Back are set by this script, which
+// fires none of these events. If the GoatCounter script did not load, nothing is counted and nothing breaks.
+function countEvent(path, title) {
+  if (!window.goatcounter || typeof window.goatcounter.count !== "function") return;
+  try {
+    window.goatcounter.count({ path: path, title: title, event: true });
+  } catch (err) { /* counting must never get in the way of giving */ }
+}
+// The words on each filter option, without the number in brackets
+const OPTION_WORDS = { areas: LABELS.areas, types: TYPES, ways: LABELS.ways };
+$("filters").addEventListener("change", (e) => {
+  const box = e.target;
+  if (box.id === "hideClosed") {
+    if (!box.checked) countEvent("filter/show-full-and-closed", "Filter: Show full and closed programs");
+  } else if (box.checked && OPTION_WORDS[box.name]) {
+    countEvent("filter/" + box.name + "/" + box.value, "Filter: " + OPTION_WORDS[box.name][box.value]);
+  }
+});
+$("sort").addEventListener("change", () => countEvent("sort/" + $("sort").value, "Sort: " + $("sort").selectedOptions[0].textContent));
+["clear", "clear2", "clear3"].forEach((id) => $(id).addEventListener("click", () => countEvent("filter/reset", "Reset filters")));
+// "Show it" or "Show them" at the end of the list does the same as unchecking that box, so it counts the same way
+$("showClosed").addEventListener("click", () => countEvent("filter/show-full-and-closed", "Filter: Show full and closed programs"));
+
 // Bring back the filters this visitor had on, for example after pressing Back
 try {
   const st = JSON.parse(sessionStorage.getItem("wishFinderFilters") || "null");
