@@ -226,14 +226,14 @@
   <li id="copy-wishingtree">
     <h3>The Wishing Tree Project</h3>
     <p>Fit4Dance with Brooklyn Community Services</p>
-    <p>Shop a Brooklyn child&#39;s wish list, or buy clothing, winter gear, and toys for families Brooklyn Community Services supports.</p>
+    <p>Shop the holiday wishes of one or more Brooklyn children, or buy clothing, winter gear, and toys for families Brooklyn Community Services supports.</p>
     <ul>
       <li>Must arrive by December 9, 2026</li>
       <li>Gift goes to: Brooklyn</li>
-      <li>How to give: Buy from their wish list; Shop for a child</li>
-      <li>Cost: No minimum. Pick from the wish list, or shop for one child&#39;s wishes.</li>
+      <li>How to give: Shop for a child; Buy from their wish list</li>
+      <li>Cost: No minimum. Shop for one child or more, or pick from the wish list.</li>
     </ul>
-    <p><a href="https://www.amazon.com/hz/wishlist/ls/2417J8G7R5VFD">Shop the Wishing Tree wish list</a> · <a href="https://fit4dancenyc.com/blog/wishingtree2026">Where this information came from</a></p>
+    <p><a href="https://airtable.com/appZkhGd4Msar8uaT/pagavvRsrKAj3xlaF/form">Sign up to shop for a child or more</a> · <a href="https://fit4dancenyc.com/blog/wishingtree2026">Where this information came from</a></p>
   </li>
   <li id="copy-astoriafoodpantry">
     <h3>Annual Holiday Toy Drive</h3>
@@ -894,7 +894,7 @@
    "item": {
     "@type": "DonateAction",
     "name": "The Wishing Tree Project",
-    "description": "Shop a Brooklyn child's wish list, or buy clothing, winter gear, and toys for families Brooklyn Community Services supports.",
+    "description": "Shop the holiday wishes of one or more Brooklyn children, or buy clothing, winter gear, and toys for families Brooklyn Community Services supports.",
     "url": "https://thechristmasgivinglist.org/#t-wishingtree",
     "actionStatus": "https://schema.org/PotentialActionStatus",
     "recipient": {
@@ -902,7 +902,7 @@
      "name": "Fit4Dance with Brooklyn Community Services",
      "description": "Fit4Dance is a dance fitness studio in Brooklyn. Brooklyn Community Services, founded in 1866, is one of New York City's oldest nonprofit social service agencies. The families in this project take part in its Preventative Care Program."
     },
-    "target": "https://www.amazon.com/hz/wishlist/ls/2417J8G7R5VFD",
+    "target": "https://airtable.com/appZkhGd4Msar8uaT/pagavvRsrKAj3xlaF/form",
     "endTime": "2026-12-09"
    }
   },
@@ -1694,7 +1694,7 @@
     <!-- "Updated" is the day the list's information last changed, in New York time. It is written in the line below
          by hand, not filled in by the script. See "How to edit" in README.md for when to change it, and change both
          the datetime value and the text. -->
-    <p class="footnote">Updated <time datetime="2026-11-30">Nov 30, 2026</time>.</p>
+    <p class="footnote">Updated <time datetime="2026-12-01">Dec 1, 2026</time>.</p>
     <p class="footnote">Dates and openings can change, so confirm with the organization before you buy.</p>
     <p class="footnote">This website is not affiliated with any listed organization.</p>
     <p class="footnote">This site counts visits and clicks without cookies or personal data.</p>
@@ -2936,61 +2936,61 @@ const PROGRAMS = [
     ],
     "status": "open",
     "oneWish": true,
-    "summary": "Shop a Brooklyn child's wish list, or buy clothing, winter gear, and toys for families Brooklyn Community Services supports.",
+    "summary": "Shop the holiday wishes of one or more Brooklyn children, or buy clothing, winter gear, and toys for families Brooklyn Community Services supports.",
     "about": "Fit4Dance is a dance fitness studio in Brooklyn. Brooklyn Community Services, founded in 1866, is one of New York City's oldest nonprofit social service agencies. The families in this project take part in its Preventative Care Program.",
-    "cost": "No minimum. Pick from the wish list, or shop for one child's wishes.",
+    "cost": "No minimum. Shop for one child or more, or pick from the wish list.",
     "deadline": "2026-12-09",
     "mustArrive": true,
     "action": {
       "type": "link",
-      "label": "Shop the Wishing Tree wish list",
-      "url": "https://www.amazon.com/hz/wishlist/ls/2417J8G7R5VFD"
+      "label": "Sign up to shop for a child or more",
+      "url": "https://airtable.com/appZkhGd4Msar8uaT/pagavvRsrKAj3xlaF/form"
     },
     "source": "https://fit4dancenyc.com/blog/wishingtree2026",
-    "checked": "2026-11-26",
+    "checked": "2026-12-01",
     "ways": [
-      "ship",
       "mail",
-      "drop"
+      "drop",
+      "ship"
     ],
     "signup": {
       "needed": true,
-      "lead": "Only to shop for a child.",
-      "text": "Fill out the donor form first. The wish list doesn't need a sign-up."
+      "lead": "Only to shop for a child or more.",
+      "text": "Fill out the donor form to get the list of children's wishes. The wish list doesn't need a sign-up."
     },
     "rows": [
       {
-        "icon": "ship",
-        "name": "Buy from their wish list",
-        "main": true
-      },
-      {
         "icon": "mail",
         "name": "Shop for a child",
-        "text": "Fill out the donor form to get the Luminaries List of children's wishes. Choose one child or more, buy their gifts, and mail or bring them to Fit4Dance by December 9.",
-        "signup": true,
+        "main": true,
+        "text": "Fill out the donor form to get the Luminaries List of children's wishes. Choose one child or more, buy their gifts, and mail or ship them to Fit4Dance, or drop them off, by December 9.",
+        "signup": true
+      },
+      {
+        "icon": "ship",
+        "name": "Buy from their wish list",
         "link": {
-          "label": "Sign up to shop for a child",
-          "url": "https://airtable.com/appZkhGd4Msar8uaT/pagavvRsrKAj3xlaF/form"
+          "label": "Shop the Wishing Tree wish list",
+          "url": "https://www.amazon.com/hz/wishlist/ls/2417J8G7R5VFD"
         }
       }
     ],
     "stepGroups": [
-      {
-        "title": "Buy from their wish list",
-        "steps": [
-          "Open the Amazon wish list.",
-          "Choose clothing, winter gear, or a toy.",
-          "Check out early enough that it arrives by December 9. It ships to the project for you."
-        ]
-      },
       {
         "title": "Mail or drop off a gift",
         "steps": [
           "Fill out the donor form.",
           "You get the Luminaries List, with each child's wishes, interests, and needs.",
           "Choose one child or more and buy their gifts.",
-          "Mail them or drop them off at Fit4Dance, 21 Snyder Ave, Store #3, Brooklyn, NY 11226, by December 9."
+          "Mail or ship them to Fit4Dance, 21 Snyder Ave, Store #3, Brooklyn, NY 11226, or drop them off there, by December 9."
+        ]
+      },
+      {
+        "title": "Buy from their wish list",
+        "steps": [
+          "Open the Amazon wish list.",
+          "Choose clothing, winter gear, or a toy.",
+          "Check out early enough that it arrives by December 9. It ships to the project for you."
         ]
       }
     ],
