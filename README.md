@@ -27,6 +27,7 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - `favicon.ico` is the same picture at 16, 32 and 48 pixels, for older browsers and tools that look for `/favicon.ico` instead of reading the page. The pages don't link to it.
 - `robots.txt` and `sitemap.xml` tell search engines they may read the site and which pages it has.
 - `index.html` also holds a plain copy of the list, between the LIST COPY START and LIST COPY END lines, for search engines and browsers that don't run scripts. `_tools/list-copy.js` makes it from PROGRAMS. GitHub Pages doesn't publish `_tools/`.
+- Giving confirmations: after a visitor clicks a giving button and comes back at least a minute later, that card asks "Did you end up giving?", and the footer has a "Did this website help you give back?" section. Answers go to a private Google Sheet through a Google Apps Script web app. The GIVING CONFIRMATIONS note in the script explains how it works and holds the web app address. `_tools/giving-confirmations-apps-script.gs` is a copy of the Apps Script for the record; the live one is in the Sheet.
 - There are still no libraries and no build step: the published files are the files in this repository.
 - A GitHub check (`.github/workflows/list-copy.yml`) runs on every pull request and every change to `main`. It only checks that the list copy matches PROGRAMS; it never changes anything. If it fails, GitHub shows a red ✗ and emails whoever made the change.
 - GitHub Pages publishes the site from the `main` branch.
@@ -42,4 +43,4 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - When a page is added or removed, add or remove its line in `sitemap.xml`.
 - Records taken off the list go in `_archive/programs-2026.json`, which isn't published: GitHub Pages skips folders whose names start with "_". Each entry keeps the date it was archived, the reason, and the record as it was.
 
-Made by Crystal Marte.
+Made by Crystal M.
