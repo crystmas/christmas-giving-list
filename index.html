@@ -4984,6 +4984,12 @@ function cardEl(p) {
   const more = li.querySelector("details.more");
   more.addEventListener("toggle", () => {
     more.querySelector(".more-label").textContent = more.open ? "Hide steps and details" : "Steps and details";
+    // Count opening it (GoatCounter, no cookies or personal data), not closing it, so each look counts once.
+    // If the GoatCounter script did not load, nothing is counted and nothing breaks.
+    if (!more.open || !window.goatcounter || typeof window.goatcounter.count !== "function") return;
+    try {
+      window.goatcounter.count({ path: "details/" + p.id, title: p.name + ": Steps and details", event: true });
+    } catch (err) { /* counting must never get in the way */ }
   });
 
   // Copy buttons (email listings only). The card listens, so the buttons still work after the block is redrawn.
