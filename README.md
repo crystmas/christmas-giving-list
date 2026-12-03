@@ -43,4 +43,4 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - When a page is added or removed, add or remove its line in `sitemap.xml`.
 - Records taken off the list go in `_archive/programs-2026.json`, which isn't published: GitHub Pages skips folders whose names start with "_". Each entry keeps the date it was archived, the reason, and the record as it was.
 
-Made by Crystal Marte.
+Made by Crystal M.
