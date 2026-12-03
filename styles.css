@@ -361,6 +361,34 @@ details.msg > summary { cursor: pointer; font-weight: 600; color: var(--brand); 
 .source { font-size: 0.875rem; margin: -6px 0 -10px; }
 .source a { display: inline-block; padding: 12px 0; }
 
+/* Giving confirmations: "Did you end up giving?" under a card's buttons, and the same box in the footer's
+   "Did this website help you give back?" section. A quiet tinted box with small outlined answers, so the giving
+   buttons above stay the main thing on the card. No icons. Every button is at least 44px tall. */
+.confirm, .confirm-body { display: grid; gap: 8px; }
+.confirm { padding: 14px; border: 1px solid var(--place-line); border-radius: 8px; background: var(--place-bg); font-size: 0.9375rem; }
+.card h4.confirm-q, .confirm-q { font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.confirm-note { color: var(--ink-soft); font-size: 0.8125rem; line-height: 1.4; margin-top: -2px; }
+.confirm-answers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.confirm-answers .btn { background: var(--surface); }
+/* While an answer is being saved, every button in the box is switched off. The tapped one says "Saving…". */
+.confirm [aria-disabled="true"] { cursor: default; opacity: 0.55; }
+.confirm .btn.secondary[aria-disabled="true"]:hover { background: var(--surface); }
+.confirm .btn.saving { opacity: 1; background: var(--calm-bg); }
+/* "I gave another way", "Not now", "Skip", "Undo" and "Try again" are underlined text buttons */
+.confirm-links { display: flex; flex-wrap: wrap; column-gap: 22px; margin-bottom: -6px; }
+.confirm .link-btn { min-height: 44px; font-weight: 600; font-size: 0.9375rem; }
+.confirm-thanks { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+.confirm-thanks .link-btn { margin: -12px 0; }
+.confirm-error { color: var(--urgent); font-weight: 600; margin: -6px 0; }
+.confirm-error .link-btn { color: var(--urgent); margin-left: 4px; }
+.confirm-follow { display: grid; gap: 8px; border-top: 1px solid var(--place-line); padding-top: 10px; margin-top: 2px; }
+.confirm label { font-weight: 700; }
+.confirm select { min-height: 44px; }
+/* The footer section sits above "Questions or feedback?", with a line between them */
+.gave { display: grid; gap: 12px; padding-bottom: 20px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.gave p { max-width: 41.04em; }
+.gave > .btn { justify-self: start; }
+
 .empty { background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 10px; padding: 24px; display: grid; gap: 12px; justify-items: start; }
 
 /* About */
