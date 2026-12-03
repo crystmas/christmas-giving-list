@@ -25,7 +25,7 @@
 <!-- The heading font and the main text font start loading right away -->
 <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=2026-11-30-1">
+<link rel="stylesheet" href="styles.css?v=2026-12-03-3">
 <!-- The folded feedback form needs JavaScript. Without it, only the plain link to the form shows. -->
 <noscript><style>#feedback { display: none; }</style></noscript>
 <!-- The plain copy of the list (#list-copy) is for search engines and browsers that don't run scripts. When scripts run, the full list replaces it. -->
@@ -1714,6 +1714,17 @@
 
 <footer class="about">
   <div class="wrap">
+    <!-- Visitors can tell us which program they gave to. The script fills in the programs and shows this section
+         through FOOTER_UNTIL (see GIVING CONFIRMATIONS in the script). Without the script it stays hidden. -->
+    <section class="gave" id="gave" aria-labelledby="gave-title" hidden>
+      <h2 id="gave-title">Did this website help you give back?</h2>
+      <button type="button" class="btn secondary" id="gaveOpen">Let us know</button>
+      <div class="confirm" id="gaveForm" hidden>
+        <label for="gaveProgram">Which program?</label>
+        <select id="gaveProgram"><option value="unknown">I don't remember</option></select>
+        <div id="gaveAnswers"></div>
+      </div>
+    </section>
     <h2>Questions or feedback?</h2>
     <p>See a mistake, know a program that belongs on the list, or find something hard to use? Tell us using the form below.</p>
     <details class="feedback" id="feedback">
@@ -1727,7 +1738,7 @@
     <p class="footnote">Updated <time datetime="2026-12-03">Dec 3, 2026</time>.</p>
     <p class="footnote">Dates and openings can change, so confirm with the organization before you buy.</p>
     <p class="footnote">This website is not affiliated with any listed organization.</p>
-    <p class="footnote">This site counts visits and clicks without cookies or personal data.</p>
+    <p class="footnote">This site doesn't use cookies or collect personal information.</p>
     <a class="page-link" href="about.html">About this website</a>
     <p class="footnote">© 2026 Crystal Marte</p>
   </div>
@@ -4799,6 +4810,16 @@ function iconFor(btn, row) {
   return row.icon === "ship" || row.icon === "money" ? row.icon : "";
 }
 
+// The way to give a button belongs to, for "Did you end up giving?" (see GIVING CONFIRMATIONS below). It comes from the
+// program data, not the button's words: a "signup" row, or an email or "Sign up" button on a oneWish program, is a
+// wish sign-up ("wish"). Any other button takes its row's way: "ship", "money", "drop" or "mail".
+// "Get directions to drop-off" is always "drop" (giveHTML sets that itself).
+function wayOf(p, row, btn) {
+  if (row.signup) return "wish";
+  if (p.oneWish && (btn.type === "email" || /^Sign up/.test(btn.label))) return "wish";
+  return ["ship", "money", "drop", "mail"].includes(row.icon) ? row.icon : "";
+}
+
 // Every way to give is one list item: its buttons, or its name and a short detail when it has no button.
 // The ways are shown in this order, keeping the data order within each group: the row with the card's main button,
 // other rows with a button, "money" rows with a button, then rows with no button (including ways that have ended).
@@ -4825,7 +4846,7 @@ function giveHTML(p) {
       } else if (o.link) {
         btns.push(Object.assign({ type: "link" }, o.link));
       }
-      if (o.map) btns.push({ type: "link", icon: "drop", label: "Get directions to drop-off", url: mapLink(o.map), srExtra: "at " + o.map });
+      if (o.map) btns.push({ type: "link", icon: "drop", label: "Get directions to drop-off", url: mapLink(o.map), srExtra: "at " + o.map, way: "drop" });
     }
     const g = !btns.length ? 3 : i === mainAt ? 0 : o.icon === "money" ? 2 : 1;
     groups[g].push({ o, ended, btns });
@@ -4853,7 +4874,8 @@ function giveHTML(p) {
         if (ic) used.push(ic);
         const cls = filled ? "secondary" : "primary";
         filled = true;
-        return '<a class="btn ' + cls + '" data-program="' + esc(p.id) + '" href="' + esc(x.type === "email" ? mailto(x) : x.url) + '"' + srName(x) + ">" + (ic ? ICON[ic] : "") +
+        const way = x.way || wayOf(p, o, x);
+        return '<a class="btn ' + cls + '" data-program="' + esc(p.id) + '"' + (way ? ' data-way="' + way + '"' : "") + ' href="' + esc(x.type === "email" ? mailto(x) : x.url) + '"' + srName(x) + ">" + (ic ? ICON[ic] : "") +
           '<span class="btn-label">' + esc(x.label) + "</span></a>";
       }).join("");
       // A way with a button shows only the button. A way with no button shows its name and its text.
@@ -5379,6 +5401,382 @@ $("app").hidden = false;
 lastSig = dateSig();
 update();
 fitSticky();
+
+/* =====================================================================
+   GIVING CONFIRMATIONS
+   ---------------------------------------------------------------------
+   Visitors can tell us they gave, so we can see whether the list leads to giving. Answering is one tap.
+   1. A click on a giving button saves three things in this browser only: the program, the way to give (the button's
+      data-way, which giveHTML sets from the program data) and the time. Only the latest click is kept. Buttons on a
+      "waitlist" program don't count, and links such as "Steps and details" and the copy buttons have no data-way.
+   2. When the visitor comes back at least a minute later (Back, switching back to this tab or app, or a later visit
+      within 14 days) and that program's card is already showing, "Did you end up giving?" appears under the card's
+      buttons. The saved click is deleted after 14 days, after an answer is saved, after the second "Not yet", or
+      once SITE.seasonEnds has passed.
+   3. Answers go to a private Google Sheet through a Google Apps Script web app (CONFIRM_URL). It replies
+      { ok: true, id } only after the Sheet is updated, and the page says thank you only then. A copy of the
+      script is in _tools/giving-confirmations-apps-script.gs.
+   4. The footer's "Did this website help you give back?" section shows through FOOTER_UNTIL.
+   GoatCounter counts how the feature is used ("confirm/..."). The Sheet is the record of giving.
+   ===================================================================== */
+const CONFIRM_URL = "https://script.google.com/macros/s/AKfycbwzgFz5aaQRf-UeqbZYDJHrHbJ22GsCf2mVGtA0HRMcOowtz4jPSnUlXJHcBp8l7JS_/exec";
+const CONFIRM_VERSION = 1;              // the Sheet's "Feature version" column. Raise it when the questions change.
+const CONFIRM_AWAY = 60 * 1000;         // ask only when the visitor comes back at least a minute after the click
+const CONFIRM_KEEP = 14 * 86400000;     // forget a click after 14 days
+const FOOTER_UNTIL = "2027-01-31";      // the footer section shows through this day (New York time)
+const CLICK_KEY = "givingClick";        // localStorage: { p: program id, m: way to give, t: time of the click, n: "Not yet" taps }
+const NOT_YET_KEY = "givingNotYet";     // sessionStorage: the click "Not yet" was tapped for during this visit
+// Without these the answer can't be sent, so nothing is shown
+const CONFIRM_OK = typeof fetch === "function" && typeof Promise === "function" &&
+  !!window.crypto && typeof window.crypto.getRandomValues === "function";
+
+const METHODS = ["ship", "money", "drop", "mail", "wish"];
+// The one-tap answers for each way to give. A wish sign-up is "pledged" in the Sheet; everything else is "completed".
+const ANSWERS = {
+  ship:  [{ label: "I bought a gift", status: "completed" }],
+  money: [{ label: "I gave money", status: "completed" }],
+  drop:  [{ label: "I dropped off a gift", status: "completed" }],
+  mail:  [{ label: "I mailed a gift", status: "completed" }],
+  wish:  [{ label: "I signed up to grant a wish", status: "pledged" }, { label: "I granted a wish", status: "completed" }]
+};
+const FOLLOW_UPS = [["yes", "Yes"], ["no", "No"], ["not-sure", "Not sure"]];
+function answersFor(methods) {
+  return methods.flatMap((m) => ANSWERS[m].map((a) => ({ method: m, status: a.status, label: a.label, key: m + "/" + a.status })));
+}
+// True when a program has a wish sign-up: a "signup" row, or an email or "Sign up" button on a oneWish program
+function hasWishSignup(p) {
+  if (rowsOf(p).some((r) => r.signup)) return true;
+  if (!p.oneWish) return false;
+  return [p.action].concat(rowsOf(p).map((r) => r.link).filter(Boolean)).some((b) => b.type === "email" || /^Sign up/.test(b.label));
+}
+// Every way to give a program offers, in the order of METHODS. With no program ("I don't remember"), all of them.
+function waysFor(p) {
+  if (!p) return METHODS.slice();
+  return METHODS.filter((m) => (m === "wish" ? hasWishSignup(p) : p.ways.includes(m)));
+}
+
+// The saved click. Storage can be blocked or full, so every use is wrapped, and a copy is kept in memory: then
+// Back (when the browser keeps the page) and switching tabs still work, and nothing else breaks.
+let memClick = null;
+let memNotYet = null;
+function writeClick(c) {
+  memClick = c;
+  try {
+    if (c) localStorage.setItem(CLICK_KEY, JSON.stringify(c));
+    else localStorage.removeItem(CLICK_KEY);
+  } catch (e) { /* storage is off: the copy in memory is used */ }
+}
+// The saved click, or null. A click that is too old, past the season or not understood is deleted.
+function readClick() {
+  let c = memClick;
+  try {
+    const raw = localStorage.getItem(CLICK_KEY);
+    c = raw ? JSON.parse(raw) : null;
+  } catch (e) { /* storage is off, or the value is broken: use the copy in memory */ }
+  if (!c) return null;
+  const fine = typeof c === "object" && PROGRAMS.some((p) => p.id === c.p) && METHODS.includes(c.m) &&
+    typeof c.t === "number" && Date.now() - c.t < CONFIRM_KEEP && !seasonOver();
+  if (!fine) { writeClick(null); return null; }
+  return c;
+}
+// "Not yet" hides the question for the rest of this visit. sessionStorage ends when the tab or browser closes.
+function markNotYet(t) {
+  memNotYet = t;
+  try { sessionStorage.setItem(NOT_YET_KEY, String(t)); } catch (e) { /* the copy in memory is used */ }
+}
+function notYetThisVisit(t) {
+  let v = memNotYet;
+  try { v = Number(sessionStorage.getItem(NOT_YET_KEY)) || memNotYet; } catch (e) { /* the copy in memory is used */ }
+  return v === t;
+}
+
+// A click (or a middle click, which opens a new tab) on a giving button replaces the saved click
+function saveGivingClick(e) {
+  const btn = e.target.closest && e.target.closest("a[data-way][data-program]");
+  if (!btn) return;
+  const p = PROGRAMS.find((x) => x.id === btn.dataset.program);
+  if (!p || p.status === "waitlist" || !METHODS.includes(btn.dataset.way)) return;
+  writeClick({ p: p.id, m: btn.dataset.way, t: Date.now(), n: 0 });
+}
+$("list").addEventListener("click", saveGivingClick);
+$("list").addEventListener("auxclick", (e) => { if (e.button === 1) saveGivingClick(e); });
+
+// A new submission ID in the format the script accepts: crypto.randomUUID, or the same format made by hand
+function newId() {
+  if (typeof crypto.randomUUID === "function") {
+    try { return crypto.randomUUID(); } catch (e) { /* not available on this page: make one below */ }
+  }
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;   // version 4
+  b[8] = (b[8] & 0x3f) | 0x80;   // variant
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+}
+
+// Apps Script can take several seconds to start when it hasn't run for a while. When a question appears, one plain
+// GET wakes it up, so it's ready by the time someone taps an answer. The script's doGet only returns one line of
+// text and isn't counted by its rate limit. The reply is never read, and a failure doesn't matter.
+function wakeScript() {
+  try {
+    fetch(CONFIRM_URL, { method: "GET", mode: "no-cors", credentials: "omit", cache: "no-store" }).catch(() => {});
+  } catch (e) { /* nothing to do */ }
+}
+
+// Send one request to the script. Plain text, so the browser sends it without asking first (no preflight), and
+// fetch follows Apps Script's redirect to the reply. True only when the reply says ok for this same ID.
+// Anything else (an error, "busy", no answer in 30 seconds, no connection) is false.
+// keepalive: if the visitor leaves the page while it is saving, the browser still delivers the answer to the Sheet.
+function sendAnswer(data) {
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : 0;
+  return fetch(CONFIRM_URL, {
+    method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data),
+    redirect: "follow", credentials: "omit", cache: "no-store", keepalive: true, signal: ctrl ? ctrl.signal : undefined
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => !!j && j.ok === true && j.id === data.id)
+    .catch(() => false)
+    .then((ok) => { clearTimeout(timer); return ok; });
+}
+
+// One answer box: the question with one-tap answers, then the thank-you, the optional follow-up and Undo.
+// The card's question and the footer section both use it. el: the element it fills. o: {
+//   source: "contextual" or "footer", program: a program or null ("I don't remember"),
+//   main: the ways whose answers show first, others: the ways behind "I gave another way" (card only),
+//   onNotYet, onSaved, onUndone, onBusy: what the card or the footer does at those moments }
+// The submission ID lives only in this page, never in storage.
+function confirmBox(el, o) {
+  let program = o.program;
+  let main = o.main;
+  let state = "ask";            // "ask", "busy" (waiting for the script) or "thanks"
+  let pending = null;           // the answer being saved, kept after a failed save so one tap retries it: { a, id }
+  let saved = null;             // the saved answer while its thank-you shows: { a, id }
+  let showOthers = false;
+  let follow = null;            // the follow-up answer saved for this record: "yes", "no", "not-sure", "skipped" or null
+  let retry = null;             // what "Try again" sends again
+  const body = document.createElement("div");
+  body.className = "confirm-body";
+  // Said by screen readers: "Saving…", the thank-you and errors. The words on screen are separate, so they aren't read twice.
+  const live = document.createElement("p");
+  live.className = "sr-only";
+  live.setAttribute("role", "status");
+  el.append(body, live);
+  const pid = () => (program ? program.id : "unknown");
+  const list = () => answersFor(main).concat(showOthers ? answersFor(o.others || []) : []);
+  const answerBtn = (a, i) => '<button type="button" class="btn secondary" data-i="' + i + '" data-k="' + a.key + '">' + esc(a.label) + "</button>";
+  const error = '<p class="confirm-error" hidden>Couldn\'t save. <button type="button" class="link-btn" data-act="retry">Try again</button></p>';
+
+  function setState(s) { state = s; el.dataset.state = s; }
+  function announce(text) {
+    live.textContent = "";
+    setTimeout(() => { live.textContent = text; }, 50);   // cleared first, so the same words are said again
+  }
+  // Draw the box for its state. If the keyboard focus was in the box, it moves to `focus` (a selector), so it isn't lost.
+  function render(focus) {
+    const had = el.contains(document.activeElement);
+    let html;
+    if (state === "thanks") {
+      // The follow-up keeps its three buttons after an answer. The chosen one is solid and pressed; tapping
+      // another one changes the same record.
+      const wish = saved.a.method === "wish" && saved.a.status === "pledged";
+      html = '<p class="confirm-q confirm-thanks">' + (wish ? "Thanks for signing up to grant a wish!" : "Thank you for giving back!") + "</p>" +
+        '<div class="confirm-links"><button type="button" class="link-btn" data-act="undo" aria-label="Undo your answer">Undo</button></div>' +
+        '<div class="confirm-follow"><p>Would you have given to this program without finding it here?</p>' +
+          '<div class="confirm-answers">' + FOLLOW_UPS.map(([v, t]) => '<button type="button" class="btn secondary" data-f="' + v +
+            '" aria-pressed="' + (follow === v) + '">' + t + "</button>").join("") + "</div>" +
+          (follow ? "<p>Thanks for letting us know.</p>"
+            : '<div class="confirm-links"><button type="button" class="link-btn" data-f="skipped">Skip</button></div>') +
+        "</div>" + error;
+    } else {
+      const others = !showOthers && (o.others || []).length;
+      html = (o.source === "contextual"
+          ? '<h4 class="confirm-q">Did you end up giving?</h4><p>It helps us see if this list makes a difference.</p>' : "") +
+        '<div class="confirm-answers">' + list().map(answerBtn).join("") + "</div>" + error +
+        (o.source === "contextual"
+          ? '<div class="confirm-links">' + (others ? '<button type="button" class="link-btn" data-act="others">I gave another way</button>' : "") +
+            '<button type="button" class="link-btn" data-act="notyet">Not yet</button></div>' : "");
+    }
+    body.innerHTML = html;
+    if (had && focus) {
+      const f = body.querySelector(focus);
+      if (f) f.focus();
+    }
+  }
+  // Send one request. While it is on its way, the tapped button says "Saving…" and every button in the box is
+  // switched off (aria-disabled, so the keyboard focus stays put). On a failed save the buttons come back as they
+  // were, with "Couldn't save. Try again." The visitor's choice is kept, so one tap on either sends it again.
+  function run(btn, data, kind, onOk) {
+    const before = state;
+    setState("busy");
+    const btns = Array.from(body.querySelectorAll("button"));
+    btns.forEach((x) => x.setAttribute("aria-disabled", "true"));
+    const label = btn.textContent;
+    btn.textContent = "Saving…";
+    btn.classList.add("saving");
+    body.querySelector(".confirm-error").hidden = true;
+    announce("Saving…");
+    if (o.onBusy) o.onBusy(true);
+    sendAnswer(data).then((ok) => {
+      if (o.onBusy) o.onBusy(false);
+      if (ok) { retry = null; onOk(); return; }
+      setState(before);
+      btns.forEach((x) => x.removeAttribute("aria-disabled"));
+      btn.textContent = label;
+      btn.classList.remove("saving");
+      body.querySelector(".confirm-error").hidden = false;
+      retry = () => run(btn, data, kind, onOk);
+      announce("Couldn't save. Try again.");
+      countEvent("confirm/save-failed/" + kind, "Giving confirmation: couldn't save (" + kind + ")");
+    });
+  }
+  function answer(a, btn) {
+    // The same answer after a failed save keeps its ID, so if that save did reach the Sheet it isn't saved twice.
+    // A different answer, or an answer after Undo, gets a new ID.
+    if (!pending || pending.a.key !== a.key) pending = { a: a, id: newId() };
+    const p = program;
+    run(btn, {
+      action: "create", id: pending.id, program: p ? p.id : "unknown", programName: p ? p.name : "",
+      method: a.method, status: a.status, source: o.source, version: CONFIRM_VERSION
+    }, "create", () => {
+      saved = pending;
+      pending = null;
+      follow = null;
+      setState("thanks");
+      render('[data-act="undo"]');
+      announce(saved.a.method === "wish" && saved.a.status === "pledged" ? "Thanks for signing up to grant a wish!" : "Thank you for giving back!");
+      countEvent("confirm/saved/" + pid() + "/" + a.method, "Giving confirmation saved: " + (p ? p.name : "unknown program") + " (" + a.label + ")");
+      if (o.onSaved) o.onSaved();
+    });
+  }
+
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || !body.contains(b) || state === "busy") return;
+    if (b.dataset.i) {
+      answer(list()[Number(b.dataset.i)], b);
+    } else if (b.dataset.f) {
+      const v = b.dataset.f;
+      if (v === follow) return;   // already the saved answer
+      run(b, { action: "followup", id: saved.id, answer: v }, "followup", () => {
+        follow = v;
+        setState("thanks");
+        render(v === "skipped" ? '[data-f="yes"]' : '[data-f="' + v + '"]');
+        announce("Thanks for letting us know.");
+        countEvent(v === "skipped" ? "confirm/follow-up-skipped" : "confirm/follow-up/" + v,
+          v === "skipped" ? "Giving confirmation: follow-up skipped" : "Giving confirmation: would have given anyway, " + v);
+      });
+    } else if (b.dataset.act === "undo") {
+      run(b, { action: "withdraw", id: saved.id }, "withdraw", () => {
+        saved = null;
+        setState("ask");
+        render("[data-i]");
+        announce("Your answer was removed.");
+        countEvent("confirm/withdrawn/" + pid(), "Giving confirmation withdrawn: " + (program ? program.name : "unknown program"));
+        if (o.onUndone) o.onUndone();
+      });
+    } else if (b.dataset.act === "retry" && retry) {
+      retry();
+    } else if (b.dataset.act === "others") {
+      const first = answersFor(main).length;
+      showOthers = true;
+      render('[data-i="' + first + '"]');
+      countEvent("confirm/another-way/" + pid(), "Giving confirmation: I gave another way");
+    } else if (b.dataset.act === "notyet" && o.onNotYet) {
+      o.onNotYet();
+    }
+  });
+  setState("ask");
+  render();
+  // The footer starts again when another program is chosen
+  return {
+    reset(p, ways) {
+      program = p; main = ways; pending = null; saved = null; retry = null; showOthers = false; follow = null;
+      setState("ask");
+      render();
+    }
+  };
+}
+
+// Show "Did you end up giving?" under the card of the latest click, when the visitor has been away at least a minute
+// and the card is already showing. The list isn't changed to make it appear. Runs when the page loads (including a
+// reload after Back), when the browser brings the page back from its cache after Back, and when the tab is shown again.
+function maybeInvite() {
+  if (!CONFIRM_OK) return;
+  const c = readClick();
+  // A question nobody answered goes away once it isn't for the latest click
+  document.querySelectorAll("#list .confirm").forEach((b) => {
+    if (b.dataset.state === "ask" && (!c || b.dataset.click !== String(c.t))) b.remove();
+  });
+  if (!c || Date.now() - c.t < CONFIRM_AWAY) return;
+  if (document.querySelector('#list .confirm[data-click="' + c.t + '"]')) return;   // already showing
+  if (c.n > 0 && notYetThisVisit(c.t)) return;
+  if (document.querySelector('#list .confirm[data-state="busy"]')) return;
+  const p = PROGRAMS.find((x) => x.id === c.p);
+  const li = cards.get(p.id);
+  if (li.hidden) return;
+  // One at a time: an older thank-you on another card goes away
+  document.querySelectorAll("#list .confirm").forEach((b) => b.remove());
+  const el = document.createElement("div");
+  el.className = "confirm";
+  el.dataset.click = String(c.t);
+  // Under the card's buttons and any email help, above "Steps and details". It sits outside .card-action, which
+  // refreshDates can redraw.
+  li.querySelector(".card-action").after(el);
+  confirmBox(el, {
+    source: "contextual", program: p, main: [c.m], others: waysFor(p).filter((m) => m !== c.m),
+    // The first "Not yet" lets the question come back once, on a later visit. The second one ends it for this click.
+    onNotYet() {
+      const had = el.contains(document.activeElement);
+      const now = readClick();
+      if (now && now.t === c.t && now.n > 0) {
+        writeClick(null);
+        countEvent("confirm/dismissed/" + p.id, "Giving confirmation dismissed: " + p.name);
+      } else {
+        if (now && now.t === c.t) { now.n = 1; writeClick(now); }
+        markNotYet(c.t);
+        countEvent("confirm/not-yet/" + p.id, "Giving confirmation: not yet, " + p.name);
+      }
+      el.remove();
+      if (had) li.querySelector("details.more > summary").focus();
+    },
+    // After a saved answer the question doesn't come back for this click. Undo puts the click back.
+    onSaved() {
+      const now = readClick();
+      if (now && now.t === c.t) writeClick(null);
+    },
+    onUndone() {
+      if (!readClick()) writeClick(c);
+    }
+  });
+  wakeScript();
+  countEvent("confirm/shown/" + p.id + "/" + c.m, "Giving confirmation shown: " + p.name + " (" + c.m + ")");
+}
+window.addEventListener("pageshow", (e) => { if (e.persisted) maybeInvite(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) maybeInvite(); });
+maybeInvite();
+
+// The footer section: pick a program (every program, closed ones too, A to Z, with the organization so cards
+// with the same name can be told apart), then tap an answer. "I don't remember" shows every answer.
+(function setupFooter() {
+  if (!CONFIRM_OK || nyToday() > FOOTER_UNTIL) return;
+  const sel = $("gaveProgram");
+  const name = (p) => p.name + " (" + p.org + ")";
+  PROGRAMS.slice().sort((a, b) => name(a).localeCompare(name(b))).forEach((p) => sel.add(new Option(name(p), p.id)));
+  const chosen = () => PROGRAMS.find((p) => p.id === sel.value) || null;
+  const box = confirmBox($("gaveAnswers"), {
+    source: "footer", program: chosen(), main: waysFor(chosen()),
+    onBusy(on) { sel.disabled = on; }
+  });
+  sel.addEventListener("change", () => box.reset(chosen(), waysFor(chosen())));
+  $("gaveOpen").addEventListener("click", () => {
+    $("gaveOpen").hidden = true;
+    $("gaveForm").hidden = false;
+    sel.focus();
+    wakeScript();
+    countEvent("confirm/footer-opened", "Giving confirmation: footer opened");
+  });
+  $("gave").hidden = false;
+})();
 </script>
 <script data-goatcounter="https://thechristmasgivinglist.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
