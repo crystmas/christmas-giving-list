@@ -389,7 +389,27 @@ details.msg > summary { cursor: pointer; font-weight: 600; color: var(--brand); 
 .confirm-error .link-btn { color: var(--urgent); margin-left: 4px; }
 .confirm-follow { display: grid; gap: 8px; border-top: 1px solid var(--place-line); padding-top: 10px; margin-top: 2px; }
 .confirm label { font-weight: 700; }
-.confirm select { min-height: 44px; }
+/* The program menu in the footer section matches the answer buttons: brand-color border, 8px corners, at least 48px
+   tall. Our own chevron replaces the browser's arrow, 16px from the right edge, with 48px of room so the words never
+   run under it. Long names end with "…". It stays the browser's own menu, so phones still open their own picker.
+   The chevron is in the brand color, so it is drawn twice: these two colors must match --brand in light and dark mode. */
+.confirm select {
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  min-height: 48px; padding: 8px 48px 8px 16px;
+  font-size: 1rem;   /* 16px: with smaller text, iPhones zoom the page when the menu is tapped */
+  border: 1px solid var(--brand); border-radius: 8px; color: var(--ink);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%230f5c45' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E") no-repeat right 16px center / 16px 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* The usual focus outline, keeping the menu's own corners */
+.confirm select:focus-visible { border-radius: 8px; }
+@media (prefers-color-scheme: dark) {
+  .confirm select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%2384d8b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E"); }
+}
+/* In high-contrast modes the chevron picture isn't drawn, so the browser's own arrow comes back */
+@media (forced-colors: active) {
+  .confirm select { -webkit-appearance: auto; appearance: auto; background-image: none; padding-right: 16px; }
+}
 /* The footer section sits above "Questions or feedback?", with a line between them */
 .gave { display: grid; gap: 12px; padding-bottom: 20px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
 .gave > .btn { justify-self: start; }
