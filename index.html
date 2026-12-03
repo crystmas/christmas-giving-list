@@ -5412,15 +5412,25 @@ function newId() {
   return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
 }
 
+// Apps Script can take several seconds to start when it hasn't run for a while. When a question appears, one plain
+// GET wakes it up, so it's ready by the time someone taps an answer. The script's doGet only returns one line of
+// text and isn't counted by its rate limit. The reply is never read, and a failure doesn't matter.
+function wakeScript() {
+  try {
+    fetch(CONFIRM_URL, { method: "GET", mode: "no-cors", credentials: "omit", cache: "no-store" }).catch(() => {});
+  } catch (e) { /* nothing to do */ }
+}
+
 // Send one request to the script. Plain text, so the browser sends it without asking first (no preflight), and
 // fetch follows Apps Script's redirect to the reply. True only when the reply says ok for this same ID.
 // Anything else (an error, "busy", no answer in 30 seconds, no connection) is false.
+// keepalive: if the visitor leaves the page while it is saving, the browser still delivers the answer to the Sheet.
 function sendAnswer(data) {
   const ctrl = typeof AbortController === "function" ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : 0;
   return fetch(CONFIRM_URL, {
     method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data),
-    redirect: "follow", credentials: "omit", cache: "no-store", signal: ctrl ? ctrl.signal : undefined
+    redirect: "follow", credentials: "omit", cache: "no-store", keepalive: true, signal: ctrl ? ctrl.signal : undefined
   })
     .then((r) => (r.ok ? r.json() : null))
     .then((j) => !!j && j.ok === true && j.id === data.id)
@@ -5634,6 +5644,7 @@ function maybeInvite() {
       if (!readClick()) writeClick(c);
     }
   });
+  wakeScript();
   countEvent("confirm/shown/" + p.id + "/" + c.m, "Giving confirmation shown: " + p.name + " (" + c.m + ")");
 }
 window.addEventListener("pageshow", (e) => { if (e.persisted) maybeInvite(); });
@@ -5657,6 +5668,7 @@ maybeInvite();
     $("gaveOpen").hidden = true;
     $("gaveForm").hidden = false;
     sel.focus();
+    wakeScript();
     countEvent("confirm/footer-opened", "Giving confirmation: footer opened");
   });
   $("gave").hidden = false;
