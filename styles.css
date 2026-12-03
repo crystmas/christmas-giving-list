@@ -362,23 +362,29 @@ details.msg > summary { cursor: pointer; font-weight: 600; color: var(--brand); 
 .source a { display: inline-block; padding: 12px 0; }
 
 /* Giving confirmations: "Did you end up giving?" under a card's buttons, and the same box in the footer's
-   "Did this website help you give back?" section. A quiet tinted box with small outlined answers, so the giving
-   buttons above stay the main thing on the card. No icons. Every button is at least 44px tall. */
+   "Did this website help you give back?" section. A quiet tinted box with outlined answers, so the giving
+   buttons above stay the main thing on the card. No icons. */
 .confirm, .confirm-body { display: grid; gap: 8px; }
 .confirm { padding: 14px; border: 1px solid var(--place-line); border-radius: 8px; background: var(--place-bg); font-size: 0.9375rem; }
 .card h4.confirm-q, .confirm-q { font-size: 1rem; font-weight: 700; line-height: 1.35; }
-.confirm-note { color: var(--ink-soft); font-size: 0.8125rem; line-height: 1.4; margin-top: -2px; }
-.confirm-answers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-.confirm-answers .btn { background: var(--surface); }
+/* Answers stack one per line, 12px apart, lined up with the text above. Each is as wide as its words plus 16px
+   on each side, and at least 48px tall. */
+.confirm-answers { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 4px 0 2px; }
+.confirm-answers .btn { min-height: 48px; max-width: 100%; padding: 8px 16px; font-size: 0.9375rem; background: var(--surface); }
+/* The light tint on hover only on devices with a mouse: on a phone it can stay after a tap and look like a chosen answer */
+.confirm-answers .btn.secondary:hover { background: var(--surface); }
+@media (hover: hover) {
+  .confirm-answers .btn.secondary:hover { background: var(--calm-bg); }
+}
 /* While an answer is being saved, every button in the box is switched off. The tapped one says "Saving…". */
 .confirm [aria-disabled="true"] { cursor: default; opacity: 0.55; }
 .confirm .btn.secondary[aria-disabled="true"]:hover { background: var(--surface); }
 .confirm .btn.saving { opacity: 1; background: var(--calm-bg); }
-/* "I gave another way", "Not now", "Skip", "Undo" and "Try again" are underlined text buttons */
-.confirm-links { display: flex; flex-wrap: wrap; column-gap: 22px; margin-bottom: -6px; }
-.confirm .link-btn { min-height: 44px; font-weight: 600; font-size: 0.9375rem; }
-.confirm-thanks { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
-.confirm-thanks .link-btn { margin: -12px 0; }
+/* The chosen follow-up answer is solid, like the card's main button */
+.confirm-answers .btn.secondary[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+/* "I gave another way", "Not yet", "Skip", "Undo" and "Try again" are underlined text links, at the left */
+.confirm-links { display: flex; flex-wrap: wrap; justify-content: flex-start; column-gap: 22px; margin: -4px 0 -6px; }
+.confirm .link-btn { min-height: 44px; font-weight: 600; font-size: 0.9375rem; text-align: left; }
 .confirm-error { color: var(--urgent); font-weight: 600; margin: -6px 0; }
 .confirm-error .link-btn { color: var(--urgent); margin-left: 4px; }
 .confirm-follow { display: grid; gap: 8px; border-top: 1px solid var(--place-line); padding-top: 10px; margin-top: 2px; }
@@ -386,7 +392,6 @@ details.msg > summary { cursor: pointer; font-weight: 600; color: var(--brand); 
 .confirm select { min-height: 44px; }
 /* The footer section sits above "Questions or feedback?", with a line between them */
 .gave { display: grid; gap: 12px; padding-bottom: 20px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
-.gave p { max-width: 41.04em; }
 .gave > .btn { justify-self: start; }
 
 .empty { background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 10px; padding: 24px; display: grid; gap: 12px; justify-items: start; }
