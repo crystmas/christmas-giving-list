@@ -4854,10 +4854,30 @@ function deadlineBadge(p) {
   // Two labels: "Must arrive by" when the gift has to be there by the date, and "Closes on" when you can still
   // order, ship, or give on the date itself. The date always comes last, so dates are still easy to compare down the page.
   const base = (p.mustArrive ? "Must arrive by " : "Closes on ") + shortDate(next);
-  if (n === 0) return { text: base, cls: "urgent", soon: "Today" };
-  if (n === 1) return { text: base, cls: "urgent", soon: "Tomorrow" };
-  if (n <= 7) return { text: base, cls: "urgent" };   // red in the last week, with no extra words
-  return { text: base, cls: "" };
+  const way = endingWay(p, next);
+  const text = way ? way(!!p.mustArrive) + shortDate(next) : base;
+  if (n === 0) return { text: text, cls: "urgent", soon: "Today" };
+  if (n === 1) return { text: text, cls: "urgent", soon: "Tomorrow" };
+  if (n <= 7) return { text: text, cls: "urgent" };   // red in the last week, with no extra words
+  return { text: text, cls: "" };
+}
+// When only one way to give ends on a card's next deadline and another way stays open after it, the label names
+// that way ("Drop-off closes on December 4"), so no one thinks the whole program closes that day. Null when every
+// way ends that day, or when more than one way ends then.
+// Each one gets the card's mustArrive and gives the words before the date.
+const ENDING_WAY = {
+  drop:   () => "Drop-off closes on ",
+  ship:   (arrive) => arrive ? "Wish list gifts must arrive by " : "Wish list closes on ",
+  mail:   (arrive) => arrive ? "Mailed gifts must arrive by " : "Mailing closes on ",
+  money:  () => "Giving money closes on ",
+  signup: () => "Sign-up closes on "
+};
+function endingWay(p, day) {
+  const rows = rowsOf(p);
+  const ending = rows.filter((r) => rowEnd(p, r) === day);
+  const later = rows.some((r) => { const d = rowEnd(p, r); return !d || d > day; });
+  if (!later || ending.length !== 1) return null;
+  return ENDING_WAY[ending[0].icon] || null;
 }
 // The label ("Today" or "Tomorrow" when the deadline is that close), the deadline after "Confirm details first",
 // then where the gifts go. The hidden full stops make a screen reader say them as separate items. Everything that
