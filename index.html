@@ -5514,6 +5514,23 @@ $("list").addEventListener("click", (e) => {
   try {
     window.goatcounter.count({ path: "give/" + p.id + "/" + label, title: p.name + ": " + label, event: true });
   } catch (err) { /* counting must never get in the way of giving */ }
+  // The same click, counted a second time by where the card was in the list as this visitor saw it, so we can tell
+  // whether a program's place affects how often people give. It is its own event, so the "give/" counts above stay
+  // one row per program and button. Path: "place/<view>/<place>", for example "place/deadline-all/12".
+  //   view: "deadline-all" or "name-all" (that sort, no filters), "deadline-filtered" or "name-filtered" (with
+  //   filters, or with full and closed programs shown), or "linked" (the visitor came through a link to this card).
+  // The place counts only the cards that were showing, from 1 at the top.
+  try {
+    const card = btn.closest("li.card");   // the card itself, not a row inside its "How to give" list
+    const place = visibleCards().indexOf(card) + 1;
+    if (place > 0) {
+      const f = currentFilters();
+      const filtered = f.areas.length || f.types.length || f.ways.length || !f.hideClosed;
+      const sort = $("sort").value === "name" ? "name" : "deadline";
+      const view = linkedId === p.id ? "linked" : sort + (filtered ? "-filtered" : "-all");
+      window.goatcounter.count({ path: "place/" + view + "/" + place, title: "Giving click at place " + place + " (" + view + ")", event: true });
+    }
+  } catch (err) { /* counting must never get in the way of giving */ }
 });
 
 // Filter and sort use (GoatCounter, no cookies or personal data), counted as events the same way as the card buttons:
