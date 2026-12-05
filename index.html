@@ -5238,16 +5238,30 @@ function matches(p, f) {
   }
   return true;
 }
+// In the deadline sort, programs with the same deadline (or with no set deadline) come in random order, so their
+// names don't decide which one is seen first. Each visitor keeps one order for the whole visit (sessionStorage ends
+// when the tab closes), so the list doesn't reshuffle when they filter, tap "Show 10 more" or come back with Back.
+// A program added since the order was saved gets its own random place.
+const TIE_KEY = "tieOrder";
+const TIE_ORDER = (() => {
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(TIE_KEY) || "null"); } catch (e) { /* a new order is made */ }
+  const order = saved && typeof saved === "object" ? saved : {};
+  PROGRAMS.forEach((p) => { if (typeof order[p.id] !== "number") order[p.id] = Math.random(); });
+  try { sessionStorage.setItem(TIE_KEY, JSON.stringify(order)); } catch (e) { /* the order lasts for this page load */ }
+  return order;
+})();
 function sorter(mode) {
   const group = (p) => (isActionable(p) ? 0 : 1);          // full or closed programs always go last
   const byName = (a, b) => a.name.localeCompare(b.name);
+  const byTie = (a, b) => TIE_ORDER[a.id] - TIE_ORDER[b.id] || byName(a, b);
   return (a, b) => {
     if (group(a) !== group(b)) return group(a) - group(b);
     if (mode === "name") return byName(a, b);
     const na = nextDeadline(a), nb = nextDeadline(b);
     const da = na ? parseDate(na).getTime() : Infinity;
     const db = nb ? parseDate(nb).getTime() : Infinity;
-    return da - db || byName(a, b);
+    return da - db || byTie(a, b);   // two programs with no set deadline give NaN here, which also falls to byTie
   };
 }
 
