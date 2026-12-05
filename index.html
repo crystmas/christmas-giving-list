@@ -4854,7 +4854,9 @@ function deadlineBadge(p) {
   const text = way ? way(!!p.mustArrive) + shortDate(next) : base;
   if (n === 0) return { text: text, cls: "urgent", soon: "Today" };
   if (n === 1) return { text: text, cls: "urgent", soon: "Tomorrow" };
-  if (n <= 7) return { text: text, cls: "urgent" };   // red in the last week, with no extra words
+  // Red only in the last 3 days. A longer window would turn almost every card red in mid-December, and red would
+  // stop standing out.
+  if (n <= 3) return { text: text, cls: "urgent" };
   return { text: text, cls: "" };
 }
 // When only one way to give ends on a card's next deadline and another way stays open after it, the label names
