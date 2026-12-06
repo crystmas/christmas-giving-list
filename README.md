@@ -42,6 +42,6 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - After any change to PROGRAMS, run `node _tools/list-copy.js` and commit the changed index.html along with your edit. Don't edit the list copy by hand. `node _tools/list-copy.js --check` tells you whether it's up to date.
 - When a page is added or removed, add or remove its line in `sitemap.xml`.
 - This repository is public, so keep commit messages and pull request titles and descriptions to what changed. Don't say why a change was made, who asked for it, or what anyone said.
-- Records taken off the list go in `_archive/programs-2026.json`, which isn't published: GitHub Pages skips folders whose names start with "_". Each entry keeps the date it was archived, the reason, and the record as it was.
+- Records taken off the list go in `_archive/programs-2026.json`, which isn't published: GitHub Pages skips folders whose names start with "_". Each entry keeps the date it was archived, the reason, and the record as it was. The file is public on GitHub, so keep the reason short and factual (for example, "Deadline passed" or "Removed at the organization's request"), and leave out who said what.
 
 Made by Crystal M.
