@@ -41,6 +41,7 @@ https://docs.google.com/forms/d/e/1FAIpQLSfdwLZCQvjUqEZg6rhdhUFrDyp4WQBQvWkwpQ0r
 - Whenever favicon-192.png or apple-touch-icon.png changes, change the v= value on the icon and apple-touch-icon lines in both pages, so browsers show the new icon. apple-touch-icon.png is the same picture at 180 by 180 pixels. Remake favicon.ico from the new picture too.
 - After any change to PROGRAMS, run `node _tools/list-copy.js` and commit the changed index.html along with your edit. Don't edit the list copy by hand. `node _tools/list-copy.js --check` tells you whether it's up to date.
 - When a page is added or removed, add or remove its line in `sitemap.xml`.
+- This repository is public, so keep commit messages and pull request titles and descriptions to what changed. Don't say why a change was made, who asked for it, or what anyone said.
 - Records taken off the list go in `_archive/programs-2026.json`, which isn't published: GitHub Pages skips folders whose names start with "_". Each entry keeps the date it was archived, the reason, and the record as it was.
 
 Made by Crystal M.
