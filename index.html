@@ -5674,6 +5674,20 @@ try {
   }
 } catch (e) { /* nothing saved, or storage is off */ }
 
+// A link can open the list filtered to one or more boroughs, for example ?area=queens or ?area=bronx,brooklyn.
+// It sets the borough filters once per visit, so a visitor who changes them and comes back with Back keeps their own choice.
+try {
+  const want = (new URLSearchParams(location.search).get("area") || "").toLowerCase().split(",")
+    .map((v) => v.trim()).filter((v) => Object.prototype.hasOwnProperty.call(LABELS.areas, v));
+  let seen = null;
+  try { seen = sessionStorage.getItem("areaLinkApplied"); } catch (e) { /* storage is off */ }
+  if (want.length && seen !== location.search) {
+    document.querySelectorAll('#filters input[name="areas"]').forEach((i) => { i.checked = want.includes(i.value); });
+    listLimit = PAGE_SIZE;
+    try { sessionStorage.setItem("areaLinkApplied", location.search); } catch (e) { /* the filter still applies now */ }
+  }
+} catch (e) { /* a link without a borough */ }
+
 // A link to one program (for example #t-coalition) shows that program's card before the browser scrolls to it
 followLink();
 // A link followed while the page is already open (the browser doesn't reload the page for those): show the card,
