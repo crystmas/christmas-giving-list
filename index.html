@@ -25,7 +25,7 @@
 <!-- The heading font and the main text font start loading right away -->
 <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=2026-12-03-3">
+<link rel="stylesheet" href="styles.css?v=2026-12-03-4">
 <!-- The folded feedback form needs JavaScript. Without it, only the plain link to the form shows. -->
 <noscript><style>#feedback { display: none; }</style></noscript>
 <!-- The plain copy of the list (#list-copy) is for search engines and browsers that don't run scripts. When scripts run, the full list replaces it. -->
@@ -5432,6 +5432,17 @@ function giveHTML(p) {
   return html + "</ul></div>";
 }
 
+// On a full or closed card: what's wrong in a few words, and a link back to the programs you can still give to.
+// Empty for a program that is open. The link works with the click listener on the list, near the end of this script.
+function seeOpenHTML(p) {
+  const s = stateOf(p);
+  const why = s === "waitlist" ? "This one's full."
+    : s === "closed" ? "This one's closed."
+    : s === "ended" ? "This one has ended for " + SITE.season + "."
+    : "";
+  return why ? "<strong>" + why + '</strong> <a href="#results" class="see-open-link">See programs still open</a>' : "";
+}
+
 // Facts at a glance: the cost, and the sign-up only when one is needed. When no sign-up is needed, the card leaves it out.
 // If the only way that needs a sign-up has ended, no sign-up is needed any more, so it goes away too.
 function glanceHTML(p) {
@@ -5463,6 +5474,9 @@ function refreshDates() {
     }
     if (li.dataset.rows !== rowsSig(p)) {
       li.querySelector(".glance").outerHTML = glanceHTML(p);
+      const seeOpen = li.querySelector(".see-open");
+      seeOpen.innerHTML = seeOpenHTML(p);
+      seeOpen.hidden = !seeOpen.innerHTML;
       const act = li.querySelector(".card-action");
       const had = act.contains(document.activeElement);
       const href = had ? document.activeElement.getAttribute("href") : null;
@@ -5505,6 +5519,7 @@ function cardEl(p) {
         "</div>" +
         '<p class="summary">' + esc(p.summary) + "</p>" +
         (p.statusNote ? '<p class="flag"><strong>Check first.</strong> ' + esc(p.statusNote) + "</p>" : "") +
+        '<p class="see-open"' + (seeOpenHTML(p) ? "" : " hidden") + ">" + seeOpenHTML(p) + "</p>" +
         glanceHTML(p) +
       "</div>" +
       '<div class="card-action">' + giveHTML(p) + "</div>" +
@@ -5890,6 +5905,20 @@ $("feedback").addEventListener("toggle", () => {
 // Visit counts (GoatCounter, no cookies or personal data). The cards are drawn by this script and redrawn
 // when filters change, so one listener on the list counts clicks on every card's buttons and "Full details" link, old or new.
 // If the GoatCounter script did not load (for example, an ad blocker stopped it), nothing is counted and nothing breaks.
+// "See programs still open" on a full or closed card: the list goes back to the programs you can give to (the other
+// filters stay as they are), the link in the address goes away so reloading doesn't bring the card back, and the
+// page moves to the top of the list with the keyboard focus on the count line
+$("list").addEventListener("click", (e) => {
+  if (!e.target.closest(".see-open-link")) return;
+  e.preventDefault();
+  $("hideClosed").checked = true;
+  linkedId = null;
+  listLimit = PAGE_SIZE;
+  update();
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (err) { /* the old link stays in the address */ }
+  $("count").scrollIntoView({ block: "start" });
+  $("count").focus({ preventScroll: true });
+});
 $("list").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-program]");
   if (!btn || !window.goatcounter || typeof window.goatcounter.count !== "function") return;
