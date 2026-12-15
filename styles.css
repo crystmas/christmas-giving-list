@@ -305,6 +305,8 @@ select {
 .steps { list-style: decimal; padding-left: 1.4em; display: grid; gap: 4px; max-width: 36.94em; margin-top: -6px; }
 /* Choices inside a step: the giver picks one, so they are bullets, not numbers */
 .steps .choices { list-style: disc; padding-left: 1.2em; display: grid; gap: 4px; margin-top: 4px; font-size: inherit; }
+/* "Get directions" under a drop-off place: on its own line, with room to tap */
+.steps .choices .dir { display: block; width: fit-content; padding: 6px 0; font-weight: 600; }
 .goodtoknow { color: var(--ink-soft); max-width: 35.57em; }
 
 details.more { border-top: 1px solid var(--line-soft); margin-top: -2px; }
