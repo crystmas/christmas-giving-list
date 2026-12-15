@@ -75,6 +75,7 @@ function waysText(p) {
 function mainLink(p) {
   const a = p.action;
   if (a.type === "email") return { url: "mailto:" + a.email, text: a.label + " (" + a.email + ")" };
+  if (a.type === "details") return { url: SITE_URL + "#t-" + p.id, text: a.label };
   return { url: a.url || p.source, text: a.label || "Go to the program" };
 }
 
@@ -122,7 +123,7 @@ function donateAction(p) {
     "url": SITE_URL + "#t-" + p.id,
     "actionStatus": "https://schema.org/PotentialActionStatus",
     "recipient": { "@type": "Organization", "name": p.org, "description": p.about },
-    "target": p.action.type === "link" && p.action.url ? p.action.url : p.source
+    "target": p.action.type === "link" && p.action.url ? p.action.url : (p.source || SITE_URL + "#t-" + p.id)
   };
   const end = endOf(p);
   if (end) action.endTime = end;
